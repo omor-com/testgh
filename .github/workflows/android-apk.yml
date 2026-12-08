@@ -1,0 +1,37 @@
+name: Build Android App (GHbuilder)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Android APK / AAB with GHbuilder
+        id: ghb
+        uses: gh-builder-android/GHbuilder@v1
+        with:
+          app_name: 'Verification'
+          package_name: 'com.ghbuilder.verification'
+          start_url: 'https://deep-focus-profile-verification.web.app'
+          web_dir: 'web'
+          output_format: 'both'
+          build_variant: 'release'
+          theme_color: '#2563eb'
+          external_links: 'external_browser'
+          r8_shrink: 'true'
+
+      - name: Upload Android APK / AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: com.ghbuilder.verification-both
+          path: ghbuilder-dist/*
+          if-no-files-found: warn
